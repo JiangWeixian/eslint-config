@@ -35,6 +35,10 @@ Run commands from the repository root:
 
 Tests live in `tests/`. Add wrapper option coverage in `tests/integration.test.ts`, manifest or ignore coverage in `tests/packages.test.ts`, and documentation checks in `tests/docs.test.ts`.
 
+## Vendored tooling
+
+Do not commit vendored agent skills or a skills lock file. Keep project-specific instructions in this file and use tool-local skills outside the repository.
+
 ## Ignored folders
 
 The shared `@aiou/eslint-ignore` list ignores documentation directories named `docs`, agent tool folders, build output, and the other patterns in `packages/ignore/index.js`. Keep ignores in `packages/ignore/index.js`; do not add a second pattern list.

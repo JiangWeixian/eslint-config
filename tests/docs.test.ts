@@ -67,6 +67,11 @@ describe('documentation', () => {
     expect(trigger).not.toContain('branches:')
     expect(content).toMatch(/\bpnpm check\b/)
   })
+
+  it('keeps vendored agent skills out of the repository', () => {
+    expect(existsSync(resolve(root, '.agents/skills'))).toBe(false)
+    expect(existsSync(resolve(root, 'skills-lock.json'))).toBe(false)
+  })
 })
 
 describe('agent instructions', () => {
