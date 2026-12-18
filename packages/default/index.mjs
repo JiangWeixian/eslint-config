@@ -1,103 +1,43 @@
-import pluginReact from '@eslint-react/eslint-plugin'
+import { createRequire } from 'node:module'
+
+import ignoreGlobs from '@aiou/eslint-ignore'
+import pluginProgress from '@aiou/eslint-plugin-progress'
+import antfu from '@antfu/eslint-config'
 import pluginReactHooks from 'eslint-plugin-react-hooks'
-import pluginReactRefresh from 'eslint-plugin-react-refresh'
+import storybookPlugin from 'eslint-plugin-storybook'
+import { isPackageExists } from 'local-pkg'
 
-import {
-  GLOB_JSX,
-  GLOB_PAGES_COMPONENTS_DIRS,
-  GLOB_PAGES_DIRS,
-  GLOB_SCRIPT_EXT,
-  GLOB_TEST_DIRS,
-  GLOB_TEST_SCRIPT,
-  GLOB_TSX,
-} from '../globs'
-import { renameRules } from '../utils'
+const require = createRequire(import.meta.url)
 
-import type { Config } from '../type'
+const GLOB_SCRIPT_EXT = '?([cm])[jt]s?(x)'
+const GLOB_TEST_SCRIPT = '**/*.{spec,test}.?([cm])[jt]s?(x)'
+const GLOB_TEST_DIRS = '**/{test,tests,e2e,__test__,__tests__}/**'
+const GLOB_JSX = '**/*.?([cm])jsx'
+const GLOB_TSX = '**/*.?([cm])tsx'
 
-export const react = () => {
-  const config: Config[] = [
+/**
+ * Hooks rules. `@antfu/eslint-config` does not ship `eslint-plugin-react-hooks`,
+ * and these two rules catch real bugs, so they stay.
+ */
+function reactHooks() {
+  return [
     {
       files: [GLOB_JSX, GLOB_TSX],
-      languageOptions: {
-        parserOptions: {
-          ecmaFeatures: {
-            jsx: true,
-          },
-        },
-        sourceType: 'module',
-      },
-      settings: {
-        'react-x': {
-          version: '18.0',
-        },
-      },
       plugins: {
-        react: pluginReact,
-        'react-dom': pluginReact,
         'react-hooks': pluginReactHooks,
-        'react-naming-convention': pluginReact,
-        'react-refresh': pluginReactRefresh,
-        'react-web-api': pluginReact,
       },
       rules: {
-        ...(renameRules(pluginReact.configs['recommended-typescript'].rules as any, { '@eslint-react': 'react' })),
-        ...(pluginReactHooks.configs.flat.recommended.rules as any),
-        'react/no-nested-component-definitions': 'warn',
-        'react-dom/dom-no-unknown-property': 'off',
-        'react-refresh/only-export-components': 'warn',
-      },
-    },
-
-    {
-      files: ['src/components/**/*.{ts,tsx}'],
-      rules: {
-        'unicorn/filename-case': ['warn', { case: 'pascalCase' }],
-      },
-    },
-    {
-      files: ['src/hooks/**/use*.{ts,tsx}'],
-      rules: {
-        'unicorn/filename-case': ['warn', { case: 'kebabCase' }],
-      },
-    },
-
-    {
-      files: [
-        `**/*config*.${GLOB_SCRIPT_EXT}`,
-        `**/*{-entry,entry.}*.${GLOB_SCRIPT_EXT}`,
-        GLOB_TEST_SCRIPT,
-        GLOB_TEST_DIRS,
-        GLOB_PAGES_DIRS,
-      ],
-      ignores: [
-        GLOB_PAGES_COMPONENTS_DIRS,
-      ],
-      rules: {
-        'react-refresh/only-export-components': 'off',
+        ...(pluginReactHooks.configs.flat.recommended.rules ?? {}),
       },
     },
   ]
-  return config
 }
 
-export const ssrReact = () => {
-  const config: Config[] = [
+/** Forbid direct access to browser globals so the same code can render on the server. */
+function ssrReact() {
+  return [
     {
       files: [GLOB_JSX, GLOB_TSX],
-      languageOptions: {
-        parserOptions: {
-          ecmaFeatures: {
-            jsx: true,
-          },
-        },
-        sourceType: 'module',
-      },
-      settings: {
-        'react-x': {
-          version: '18.0',
-        },
-      },
       rules: {
         'no-restricted-syntax': [
           'error',
@@ -116,8 +56,6 @@ export const ssrReact = () => {
             selector: 'Identifier[name=\'window\']:not(UnaryExpression[operator=\'typeof\'] > Identifier)',
             message: 'Direct window access not allowed. Use \'typeof window !== "undefined"\' check first',
           },
-
-          // Document
           {
             selector: 'MemberExpression[object.name=\'document\']:not(LogicalExpression[right=MemberExpression] > MemberExpression[object.name=\'document\'])',
             message: 'Use \'typeof document !== "undefined" && document.xxx\' for safe DOM access',
@@ -126,33 +64,21 @@ export const ssrReact = () => {
             selector: 'Identifier[name=\'document\']:not(UnaryExpression[operator=\'typeof\'] > Identifier)',
             message: 'Direct document access not allowed. Use \'typeof document !== "undefined"\' check first',
           },
-
-          // Navigator
           {
             selector: 'MemberExpression[object.name=\'navigator\']:not(LogicalExpression[right=MemberExpression] > MemberExpression[object.name=\'navigator\'])',
             message: 'Use \'typeof navigator !== "undefined" && navigator.xxx\' for safe DOM access',
           },
-
-          // Location
           {
             selector: 'MemberExpression[object.name=\'location\']:not(LogicalExpression[right=MemberExpression] > MemberExpression[object.name=\'location\'])',
             message: 'Use \'typeof location !== "undefined" && location.xxx\' for safe DOM access',
           },
-
-          // History
           {
             selector: 'MemberExpression[object.name=\'history\']:not(LogicalExpression[right=MemberExpression] > MemberExpression[object.name=\'history\'])',
             message: 'Use \'typeof history !== "undefined" && history.xxx\' for safe DOM access',
           },
-
-          // Storage
           {
             selector: 'MemberExpression[object.name=\'localStorage\']:not(LogicalExpression[right=MemberExpression] > MemberExpression[object.name=\'localStorage\'])',
             message: 'Use \'typeof localStorage !== "undefined" && localStorage.xxx\' for safe DOM access',
-          },
-          {
-            selector: 'TSEnumDeclaration',
-            message: 'Don\'t declare enums',
           },
         ],
       },
@@ -178,5 +104,77 @@ export const ssrReact = () => {
       },
     },
   ]
-  return config
+}
+
+function storybook() {
+  return [
+    ...storybookPlugin.configs['flat/recommended'],
+  ]
+}
+
+function progress() {
+  return [
+    {
+      plugins: {
+        progress: pluginProgress,
+      },
+      rules: {
+        'progress/activate': 1,
+      },
+    },
+  ]
+}
+
+function tailwindcss() {
+  const pluginTailwindcss = require('eslint-plugin-tailwindcss')
+  const recommended = pluginTailwindcss.configs.recommended
+  const configs = Array.isArray(recommended)
+    ? recommended
+    : [recommended]
+  const rules = {
+    ...(configs.find(c => c.rules)?.rules),
+    'tailwindcss/no-custom-classname': 'off',
+  }
+  return [
+    ...configs,
+    {
+      plugins: { tailwindcss: pluginTailwindcss.default ?? pluginTailwindcss },
+      rules,
+    },
+  ]
+}
+
+export function aiou(options = {}, ...userConfigs) {
+  const {
+    ssr = true,
+    regexp = true,
+    tailwindcss: enableTailwindcss = true,
+    ...antfuOptions
+  } = options
+
+  const extras = [
+    ...reactHooks(),
+    ...storybook(),
+    ...progress(),
+  ]
+
+  if (enableTailwindcss && isPackageExists('tailwindcss')) {
+    extras.push(...tailwindcss())
+  }
+  if (ssr) {
+    extras.push(...ssrReact())
+  }
+
+  return antfu(
+    {
+      react: true,
+      nextjs: isPackageExists('next'),
+      stylistic: { braceStyle: '1tbs' },
+      ignores: [...ignoreGlobs],
+      ...antfuOptions,
+      regexp,
+    },
+    ...extras,
+    ...userConfigs,
+  )
 }

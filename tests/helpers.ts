@@ -14,7 +14,7 @@ export function expectRuleError(
   code: string,
   ruleId: string,
   filename?: string,
-): { pass: boolean; errors: Linter.LintMessage[] } {
+): { pass: boolean, errors: Linter.LintMessage[] } {
   const messages = lintCode(configs, code, filename)
   const matches = messages.filter(m => m.ruleId === ruleId)
   return {
@@ -28,7 +28,7 @@ export function expectRulePass(
   code: string,
   ruleId: string,
   filename?: string,
-): { pass: boolean; errors: Linter.LintMessage[] } {
+): { pass: boolean, errors: Linter.LintMessage[] } {
   const messages = lintCode(configs, code, filename)
   const matches = messages.filter(m => m.ruleId === ruleId)
   return {

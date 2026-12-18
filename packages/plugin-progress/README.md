@@ -1,6 +1,6 @@
 # @aiou/eslint-plugin-progress
 
-eslint fix reporter like [pretty-quick]()
+eslint fix reporter like [pretty-quick](https://github.com/azz/pretty-quick)
 
 ## features
 
@@ -12,7 +12,7 @@ $ eslint . --fix
 
 <div align='center'>
 
-<img src="https://user-images.githubusercontent.com/6839576/148364688-6a9fa8ac-94a3-4897-89fc-a3b64606e93c.png" width="400px" />
+<img src="https://user-images.githubusercontent.com/6839576/148364688-6a9fa8ac-94a3-4897-89fc-a3b64606e93c.png" width="400px" alt="ESLint progress reporter" />
 
 *▲ @aiou/eslint-plugin-progress*
 

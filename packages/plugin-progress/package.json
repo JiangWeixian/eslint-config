@@ -1,9 +1,9 @@
 {
   "name": "@aiou/eslint-plugin-progress",
-  "version": "0.4.0",
   "type": "module",
+  "version": "0.4.0",
   "description": "Report progress when running ESLint. Useful for large projects!",
-  "keywords": ["eslint-plugin"],
+  "author": "JW <jiangweixian1994@gmail.com>",
   "license": "MIT",
   "homepage": "https://github.com/JiangWeixian/eslint-config/packages/plugin-progress/readme.md",
   "repository": {
@@ -14,7 +14,7 @@
   "bugs": {
     "url": "https://github.com/JiangWeixian/eslint-config/issues"
   },
-  "author": "JW <jiangweixian1994@gmail.com>",
+  "keywords": ["eslint-plugin"],
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
