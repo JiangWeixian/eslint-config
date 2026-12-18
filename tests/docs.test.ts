@@ -10,20 +10,39 @@ const packageReadmes = [
   'packages/ignore/README.md',
   'packages/plugin-progress/README.md',
 ]
-const bannedTokens = [
-  '.eslintrc',
-  'ignorePatterns:',
-  '@aiou/progress',
-  'require(\'@aiou/eslint-ignore\')',
+const bannedPatterns = [
+  {
+    label: '.eslintrc',
+    pattern: /\.eslintrc/,
+  },
+  {
+    label: 'ignorePatterns:',
+    pattern: /ignorePatterns:/,
+  },
+  {
+    label: '@aiou/progress',
+    pattern: /@aiou\/progress/,
+  },
+  {
+    label: 'require(@aiou/eslint-ignore)',
+    pattern: /require\(\s*['"]@aiou\/eslint-ignore['"]\s*\)/,
+  },
 ]
+
+function isPathToken(token: string) {
+  if (/^(?:packages|tests|docs|\.github)\//.test(token)) {
+    return true
+  }
+  return /^[\w.-]+\.(?:cjs|cts|js|json|md|mjs|mts|ts|tsx|yaml|yml)$/.test(token)
+}
 
 describe('documentation', () => {
   it('uses flat config examples in package READMEs', () => {
     for (const file of packageReadmes) {
       const content = readFileSync(resolve(root, file), 'utf8')
 
-      for (const token of bannedTokens) {
-        expect(content, `${file} contains ${token}`).not.toContain(token)
+      for (const { label, pattern } of bannedPatterns) {
+        expect(content, `${file} contains ${label}`).not.toMatch(pattern)
       }
     }
   })
@@ -35,6 +54,18 @@ describe('documentation', () => {
     expect(content).toContain('await aiou()')
     expect(content).toContain('@aiou/eslint-ignore')
     expect(content).toContain('appends')
+    expect(content).not.toMatch(/ignores: \['\*\*\/generated\/\*\*'\],\s*rules:/)
+  })
+
+  it('runs the local check in CI for every pull request', () => {
+    const ciPath = resolve(root, '.github/workflows/ci.yml')
+    const content = readFileSync(ciPath, 'utf8')
+    const trigger = content.split(/\njobs:/)[0]
+
+    expect(existsSync(ciPath)).toBe(true)
+    expect(trigger).toContain('pull_request:')
+    expect(trigger).not.toContain('branches:')
+    expect(content).toMatch(/\bpnpm check\b/)
   })
 })
 
@@ -63,7 +94,7 @@ describe('agent instructions', () => {
     const pathTokens = []
     for (const match of content.matchAll(/`([^`\n]+)`/g)) {
       const token = match[1]
-      if (/^(?:packages|tests|\.github)\//.test(token)) {
+      if (isPathToken(token)) {
         pathTokens.push(token)
       }
     }

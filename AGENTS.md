@@ -37,7 +37,7 @@ Tests live in `tests/`. Add wrapper option coverage in `tests/integration.test.t
 
 ## Ignored folders
 
-The shared `@aiou/eslint-ignore` list ignores `docs/`, agent tool folders, build output, and the other patterns in `packages/ignore/index.js`. Keep ignores in `packages/ignore/index.js`; do not add a second pattern list.
+The shared `@aiou/eslint-ignore` list ignores documentation directories named `docs`, agent tool folders, build output, and the other patterns in `packages/ignore/index.js`. Keep ignores in `packages/ignore/index.js`; do not add a second pattern list.
 
 ## Rule table
 
