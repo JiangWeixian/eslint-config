@@ -2,10 +2,7 @@
   "name": "@aiou/eslint-ignore",
   "version": "0.6.3",
   "description": "collection of eslint ignore patterns",
-  "keywords": [
-    "eslint",
-    "ignore"
-  ],
+  "author": "JW <jiangweixian1994@gmail.com> (https://twitter.com/jiangweixian)",
   "license": "MIT",
   "homepage": "https://github.com/JiangWeixian/eslint-config#readme",
   "repository": {
@@ -17,21 +14,32 @@
     "url": "https://github.com/JiangWeixian/eslint-config/issues",
     "email": "jiangweixian1994@gmail.com"
   },
-  "author": "JW <jiangweixian1994@gmail.com> (https://twitter.com/jiangweixian)",
-  "files": [
-    "index.js",
-    "index.mjs",
-    "index.d.ts"
+  "keywords": [
+    "eslint",
+    "ignore"
   ],
   "exports": {
     "./package.json": "./package.json",
     ".": {
-      "types": "./index.d.ts",
-      "import": "./index.mjs",
-      "require": "./index.js"
+      "import": {
+        "types": "./index.d.mts",
+        "default": "./index.mjs"
+      },
+      "require": {
+        "types": "./index.d.cts",
+        "default": "./index.js"
+      }
     }
   },
   "main": "index.js",
   "module": "index.mjs",
+  "types": "index.d.mts",
+  "files": [
+    "index.d.cts",
+    "index.d.mts",
+    "index.d.ts",
+    "index.js",
+    "index.mjs"
+  ],
   "typings": "index.d.ts"
 }
