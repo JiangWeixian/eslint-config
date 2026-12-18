@@ -21,14 +21,22 @@
   "exports": {
     "./package.json": "./package.json",
     ".": {
-      "types": "./index.d.ts",
-      "import": "./index.mjs",
-      "require": "./index.js"
+      "import": {
+        "types": "./index.d.mts",
+        "default": "./index.mjs"
+      },
+      "require": {
+        "types": "./index.d.cts",
+        "default": "./index.js"
+      }
     }
   },
   "main": "index.js",
   "module": "index.mjs",
+  "types": "index.d.mts",
   "files": [
+    "index.d.cts",
+    "index.d.mts",
     "index.d.ts",
     "index.js",
     "index.mjs"

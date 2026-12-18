@@ -45,6 +45,20 @@ describe('ignore patterns', () => {
 
     expect(source).not.toContain('**/')
   })
+
+  it('declares matching ESM and CJS type entrypoints', () => {
+    const manifest = readJson(resolve(root, 'packages/ignore/package.json'))
+    const entry = manifest.exports['.']
+
+    expect(entry.import).toStrictEqual({
+      types: './index.d.mts',
+      default: './index.mjs',
+    })
+    expect(entry.require).toStrictEqual({
+      types: './index.d.cts',
+      default: './index.js',
+    })
+  })
 })
 
 describe('package contracts', () => {
