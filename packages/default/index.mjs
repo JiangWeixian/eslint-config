@@ -149,6 +149,7 @@ export function aiou(options = {}, ...userConfigs) {
     ssr = true,
     regexp = true,
     tailwindcss: enableTailwindcss = true,
+    ignores = [],
     ...antfuOptions
   } = options
 
@@ -170,7 +171,10 @@ export function aiou(options = {}, ...userConfigs) {
       react: true,
       nextjs: isPackageExists('next'),
       stylistic: { braceStyle: '1tbs' },
-      ignores: [...ignoreGlobs],
+      ignores: [
+        ...ignoreGlobs,
+        ...ignores,
+      ],
       ...antfuOptions,
       regexp,
     },
