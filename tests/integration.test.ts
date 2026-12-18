@@ -1,23 +1,40 @@
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import {
+  afterEach,
   describe,
   expect,
   it,
+  vi,
 } from 'vitest'
 
 import { aiou } from '../packages/default/index.mjs'
 import { lintCode } from './helpers'
+
+const packagePresence = vi.hoisted(() => ({
+  next: false,
+  tailwindcss: false,
+}))
+
+const originalCwd = process.cwd()
+
+vi.mock('../packages/default/node_modules/local-pkg/dist/index.mjs', () => ({
+  isPackageExists: (name: string) => Boolean(packagePresence[name as keyof typeof packagePresence]),
+}))
 
 async function configsFor(options) {
   return aiou(options).toConfigs()
 }
 
 function ruleEntry(configs, ruleId) {
+  let entry
   for (const config of configs) {
     if (config.rules && ruleId in config.rules) {
-      return config.rules[ruleId]
+      entry = config.rules[ruleId]
     }
   }
-  return undefined
+  return entry
 }
 
 function collectIgnores(configs) {
@@ -66,6 +83,23 @@ describe('ignore options', () => {
     })
     const ignores = collectIgnores(configs)
 
+    expect(ignores).toContain('**/docs')
+    expect(ignores).toContain('custom/**')
+  })
+
+  it('lets a function transform the shared default ignores', async () => {
+    let receivedIgnores
+    const configs = await configsFor({
+      ssr: false,
+      ignores: (originals) => {
+        receivedIgnores = originals
+        return [...originals, 'custom/**']
+      },
+    })
+    const ignores = collectIgnores(configs)
+
+    expect(receivedIgnores).toContain('**/docs')
+    expect(receivedIgnores).toContain('**/.agents')
     expect(ignores).toContain('**/docs')
     expect(ignores).toContain('custom/**')
   })
@@ -167,5 +201,39 @@ describe('regexp option', () => {
     })
 
     expect(ruleEntry(configs, 'regexp/no-super-linear-backtracking')).toBeUndefined()
+  })
+})
+
+describe('tailwindcss option', () => {
+  afterEach(() => {
+    packagePresence.tailwindcss = false
+    process.chdir(originalCwd)
+  })
+
+  it('skips tailwindcss when the default css entry is missing', async () => {
+    packagePresence.tailwindcss = true
+    const configs = await configsFor({ ssr: false })
+
+    expect(configs.some(config => config.plugins?.tailwindcss)).toBe(false)
+  })
+
+  it('enables tailwindcss with a configured css entry', async () => {
+    packagePresence.tailwindcss = true
+    const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+    const cssConfigPath = resolve(root, 'packages/default/node_modules/tailwindcss/index.css')
+    process.chdir(resolve(root, 'packages/default'))
+
+    try {
+      const configs = await configsFor({
+        ssr: false,
+        tailwindcss: { cssConfigPath },
+      })
+
+      expect(configs.some(config => config.plugins?.tailwindcss)).toBe(true)
+      expect(configs.some(config => config.settings?.tailwindcss?.cssConfigPath === cssConfigPath)).toBe(true)
+      expect(() => lintCode(configs, 'export const Foo = () => <div className="p-4 m-2" />\n', 'test.tsx')).not.toThrow()
+    } finally {
+      process.chdir(originalCwd)
+    }
   })
 })
