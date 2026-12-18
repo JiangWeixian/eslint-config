@@ -6,10 +6,10 @@ A thin wrapper around [`@antfu/eslint-config`](https://github.com/antfu/eslint-c
 
 The rule set, formatting, and plugin upgrades are owned by antfu. This package only adds:
 
-- SSR-safe linting — forbids direct access to `window`, `document`, `navigator`, `location`, `history`, `localStorage` without `typeof` guards
+- SSR-safe linting for JSX and TSX files — forbids direct access to `window`, `document`, `navigator`, `location`, `history`, `localStorage` without `typeof` guards, and forbids enums in JSX/TSX, config, and test files
 - `eslint-plugin-react-hooks`
 - `eslint-plugin-storybook`
-- `eslint-plugin-tailwindcss` (auto-detected)
+- `eslint-plugin-tailwindcss` (auto-detected when `tailwindcss` and its CSS entry are present)
 - `@aiou/eslint-plugin-progress`
 - my ignore list, via `@aiou/eslint-ignore`
 
@@ -65,6 +65,8 @@ export default await aiou(
   { ssr: false },
   {
     ignores: ['**/generated/**'],
+  },
+  {
     rules: {
       'no-console': 'off',
     },
@@ -72,7 +74,9 @@ export default await aiou(
 )
 ```
 
-`aiou()` returns a `FlatConfigComposer` — you can chain `.append()`, `.override()`, etc.
+In flat config, an `ignores` key in a config object that also sets other keys only scopes that config; keep global ignores in their own object without other keys.
+
+`aiou()` returns a thenable `FlatConfigComposer`, so you can chain `.append()`, `.override()`, etc. `await aiou()` resolves to the flat config array used in the examples above.
 
 ## Options
 
@@ -80,7 +84,16 @@ export default await aiou(
 |--------|------|---------|-------------|
 | `ssr` | `boolean` | `true` | Enable SSR-safe rules |
 | `regexp` | `boolean` | `true` | Enable `eslint-plugin-regexp` recommended rules |
-| `tailwindcss` | `boolean` | `true` | Enable `eslint-plugin-tailwindcss` when `tailwindcss` is installed |
+| `tailwindcss` | `boolean` or `{ cssConfigPath?: string }` | `true` | Enable `eslint-plugin-tailwindcss` when `tailwindcss` is installed and the CSS entry exists |
+| `ignores` | `string[]` or function | shared `@aiou/eslint-ignore` list | Extra patterns appended to the shared ignore list, or a function called with the shared list that returns the patterns to use |
+
+Passing an array in `ignores` keeps the shared `@aiou/eslint-ignore` patterns and appends your extra patterns after them. Passing a function calls it with the shared list so you can transform it before antfu builds the config:
+
+```js
+export default await aiou({
+  ignores: ['**/generated/**'],
+})
+```
 
 All other options go to [`@antfu/eslint-config`](https://github.com/antfu/eslint-config#options).
 
@@ -91,10 +104,12 @@ All other options go to [`@antfu/eslint-config`](https://github.com/antfu/eslint
 | Next.js | `next` | `@next/eslint-plugin-next` |
 | Tailwind CSS | `tailwindcss` | `eslint-plugin-tailwindcss` |
 
+Tailwind CSS is enabled when `tailwindcss` is installed and `src/style.css` exists. Point at another stylesheet with `tailwindcss: { cssConfigPath: 'src/index.css' }`, or pass `tailwindcss: false` to turn it off. When the CSS entry is missing, the Tailwind plugin is skipped instead of crashing config loading.
+
 ## Style
 
-Formatting comes from antfu's defaults: 2 spaces, single quotes, no semicolons, trailing commas in multiline. The one override is `braceStyle: '1tbs'`, to match existing code.
+Formatting comes from antfu's defaults: 2 spaces, single quotes, no semicolons, trailing commas in multiline. The one override is `braceStyle: '1tbs'`, to match existing code. Passing a `stylistic` options object replaces antfu's whole stylistic defaults, including this brace-style override; include `braceStyle: '1tbs'` in that object to keep it.
 
 ## Exports
 
-- **`aiou(options?, ...userConfigs)`** — Main factory. Returns `FlatConfigComposer`.
+- **`aiou(options?, ...userConfigs)`** — Main factory. Returns a thenable `FlatConfigComposer` that resolves to a flat config array.

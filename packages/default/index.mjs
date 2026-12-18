@@ -1,4 +1,7 @@
+import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { resolve } from 'node:path'
+import process from 'node:process'
 
 import ignoreGlobs from '@aiou/eslint-ignore'
 import pluginProgress from '@aiou/eslint-plugin-progress'
@@ -125,7 +128,12 @@ function progress() {
   ]
 }
 
-function tailwindcss() {
+function tailwindcss({ cssConfigPath = 'src/style.css' } = {}) {
+  const resolvedCssConfigPath = resolve(process.cwd(), cssConfigPath)
+  if (!existsSync(resolvedCssConfigPath)) {
+    return []
+  }
+
   const pluginTailwindcss = require('eslint-plugin-tailwindcss')
   const recommended = pluginTailwindcss.configs.recommended
   const configs = Array.isArray(recommended)
@@ -136,7 +144,16 @@ function tailwindcss() {
     'tailwindcss/no-custom-classname': 'off',
   }
   return [
-    ...configs,
+    ...configs.map(config => ({
+      ...config,
+      settings: {
+        ...config.settings,
+        tailwindcss: {
+          ...config.settings?.tailwindcss,
+          cssConfigPath: resolvedCssConfigPath,
+        },
+      },
+    })),
     {
       plugins: { tailwindcss: pluginTailwindcss.default ?? pluginTailwindcss },
       rules,
@@ -149,8 +166,16 @@ export function aiou(options = {}, ...userConfigs) {
     ssr = true,
     regexp = true,
     tailwindcss: enableTailwindcss = true,
+    ignores = [],
     ...antfuOptions
   } = options
+
+  const ignorePatterns = typeof ignores === 'function'
+    ? ignores([...ignoreGlobs])
+    : [
+        ...ignoreGlobs,
+        ...ignores,
+      ]
 
   const extras = [
     ...reactHooks(),
@@ -159,7 +184,10 @@ export function aiou(options = {}, ...userConfigs) {
   ]
 
   if (enableTailwindcss && isPackageExists('tailwindcss')) {
-    extras.push(...tailwindcss())
+    const tailwindOptions = typeof enableTailwindcss === 'object'
+      ? enableTailwindcss
+      : {}
+    extras.push(...tailwindcss(tailwindOptions))
   }
   if (ssr) {
     extras.push(...ssrReact())
@@ -170,7 +198,7 @@ export function aiou(options = {}, ...userConfigs) {
       react: true,
       nextjs: isPackageExists('next'),
       stylistic: { braceStyle: '1tbs' },
-      ignores: [...ignoreGlobs],
+      ignores: ignorePatterns,
       ...antfuOptions,
       regexp,
     },
