@@ -5,6 +5,7 @@
   "packageManager": "pnpm@10.15.0",
   "description": "monorepo for aiou templates",
   "scripts": {
+    "check": "pnpm lint && pnpm test",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",

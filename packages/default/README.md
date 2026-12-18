@@ -72,7 +72,7 @@ export default await aiou(
 )
 ```
 
-`aiou()` returns a `FlatConfigComposer` — you can chain `.append()`, `.override()`, etc.
+`aiou()` returns a thenable `FlatConfigComposer`, so you can chain `.append()`, `.override()`, etc. `await aiou()` resolves to the flat config array used in the examples above.
 
 ## Options
 
@@ -81,6 +81,15 @@ export default await aiou(
 | `ssr` | `boolean` | `true` | Enable SSR-safe rules |
 | `regexp` | `boolean` | `true` | Enable `eslint-plugin-regexp` recommended rules |
 | `tailwindcss` | `boolean` | `true` | Enable `eslint-plugin-tailwindcss` when `tailwindcss` is installed |
+| `ignores` | `string[]` | shared `@aiou/eslint-ignore` list | Extra patterns appended to the shared ignore list |
+
+Passing `ignores` in options keeps the shared `@aiou/eslint-ignore` patterns and appends your extra patterns after them:
+
+```js
+export default await aiou({
+  ignores: ['**/generated/**'],
+})
+```
 
 All other options go to [`@antfu/eslint-config`](https://github.com/antfu/eslint-config#options).
 
@@ -97,4 +106,4 @@ Formatting comes from antfu's defaults: 2 spaces, single quotes, no semicolons, 
 
 ## Exports
 
-- **`aiou(options?, ...userConfigs)`** — Main factory. Returns `FlatConfigComposer`.
+- **`aiou(options?, ...userConfigs)`** — Main factory. Returns a thenable `FlatConfigComposer` that resolves to a flat config array.
