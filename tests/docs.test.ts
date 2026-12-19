@@ -72,6 +72,25 @@ describe('documentation', () => {
     expect(existsSync(resolve(root, '.agents/skills'))).toBe(false)
     expect(existsSync(resolve(root, 'skills-lock.json'))).toBe(false)
   })
+
+  it('publishes npm packages with OIDC trusted publishing', () => {
+    for (const workflow of ['release.yml', 'snapshot-release.yml']) {
+      const content = readFileSync(resolve(root, '.github/workflows', workflow), 'utf8')
+
+      expect(content, `${workflow} has id-token permission`).toContain('id-token: write')
+      expect(content, `${workflow} updates npm`).toContain('npm install -g npm@latest')
+      expect(content, `${workflow} has no NPM_TOKEN`).not.toContain('NPM_TOKEN')
+      expect(content, `${workflow} has no authToken`).not.toContain('_authToken')
+    }
+  })
+
+  it('points every package repository at the GitHub repository', () => {
+    for (const dir of ['default', 'ignore', 'plugin-progress']) {
+      const manifest = JSON.parse(readFileSync(resolve(root, 'packages', dir, 'package.json'), 'utf8'))
+
+      expect(manifest.repository.url, `${dir} repository url`).toBe('git+https://github.com/JiangWeixian/eslint-config.git')
+    }
+  })
 })
 
 describe('agent instructions', () => {

@@ -7,7 +7,7 @@
   "homepage": "https://github.com/JiangWeixian/eslint-config#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/JiangWeixian/eslint-config",
+    "url": "git+https://github.com/JiangWeixian/eslint-config.git",
     "directory": "packages/ignore"
   },
   "bugs": {

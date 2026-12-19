@@ -6,7 +6,7 @@ on:
       branch:
         description: Enter the branch name for snapshot release
         required: true
-        default: main
+        default: master
         type: string
 
 env:
@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
       packages: write
       pull-requests: write
     steps:
@@ -32,7 +33,10 @@ jobs:
         with:
           node-version: 22
 
-      - uses: pnpm/action-setup@v2
+      - name: update npm for trusted publishing
+        run: npm install -g npm@latest
+
+      - uses: pnpm/action-setup@v4
         name: Install pnpm
         id: pnpm-install
         with:
@@ -55,14 +59,6 @@ jobs:
       - name: install dependencies
         run: pnpm install --frozen-lockfile=false
 
-      - name: Creating .npmrc
-        run: |
-          cat << EOF > "$HOME/.npmrc"
-            //registry.npmjs.org/:_authToken=$NPM_TOKEN
-          EOF
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-
       - name: create and publish versions
         run: |
           pnpm ci:snapshot
@@ -70,4 +66,3 @@ jobs:
           pnpm ci:prerelease
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

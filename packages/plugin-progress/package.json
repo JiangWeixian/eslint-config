@@ -8,7 +8,7 @@
   "homepage": "https://github.com/JiangWeixian/eslint-config/packages/plugin-progress/readme.md",
   "repository": {
     "type": "git",
-    "url": "https://github.com/JiangWeixian/eslint-config.git",
+    "url": "git+https://github.com/JiangWeixian/eslint-config.git",
     "directory": "packages/plugin-progress"
   },
   "bugs": {
