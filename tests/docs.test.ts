@@ -73,15 +73,22 @@ describe('documentation', () => {
     expect(existsSync(resolve(root, 'skills-lock.json'))).toBe(false)
   })
 
-  it('publishes npm packages with OIDC trusted publishing', () => {
-    for (const workflow of ['release.yml', 'snapshot-release.yml']) {
-      const content = readFileSync(resolve(root, '.github/workflows', workflow), 'utf8')
+  it('publishes npm packages with OIDC trusted publishing in one workflow', () => {
+    const workflowPath = resolve(root, '.github/workflows/release.yml')
+    const content = readFileSync(workflowPath, 'utf8')
+    const rootManifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
 
-      expect(content, `${workflow} has id-token permission`).toContain('id-token: write')
-      expect(content, `${workflow} updates npm`).toContain('npm install -g npm@latest')
-      expect(content, `${workflow} has no NPM_TOKEN`).not.toContain('NPM_TOKEN')
-      expect(content, `${workflow} has no authToken`).not.toContain('_authToken')
-    }
+    expect(existsSync(resolve(root, '.github/workflows/snapshot-release.yml'))).toBe(false)
+    expect(content).toContain('workflow_dispatch:')
+    expect(content).toContain('if: github.event_name == \'push\'')
+    expect(content).toContain('if: github.event_name == \'workflow_dispatch\'')
+    expect(content).toContain('id-token: write')
+    expect(content).toContain('registry-url: \'https://registry.npmjs.org\'')
+    expect(content).toContain('pnpm ci:snapshot')
+    expect(content).toContain('pnpm ci:prerelease')
+    expect(content).not.toContain('_authToken')
+    expect(content).not.toContain('Creating .npmrc')
+    expect(rootManifest.scripts['ci:prerelease']).toContain('--tag snapshot')
   })
 
   it('points every package repository at the GitHub repository', () => {
