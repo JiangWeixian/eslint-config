@@ -1,5 +1,11 @@
 # @aiou/eslint-plugin-progress
 
+## 0.4.1
+
+### Patch Changes
+
+- c5a857b: Remove the broken legacy `.eslintplugin.js` entry, publish an explicit runtime files allowlist, and drop the placeholder test script.
+
 ## 0.4.0
 
 ### Minor Changes
