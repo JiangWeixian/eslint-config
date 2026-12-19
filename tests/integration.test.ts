@@ -232,6 +232,7 @@ describe('tailwindcss option', () => {
       expect(configs.some(config => config.plugins?.tailwindcss)).toBe(true)
       expect(configs.some(config => config.settings?.tailwindcss?.cssConfigPath === cssConfigPath)).toBe(true)
       expect(() => lintCode(configs, 'export const Foo = () => <div className="p-4 m-2" />\n', 'test.tsx')).not.toThrow()
+      expect(() => lintCode(configs, 'const cls = classnames(\'p-4\', \'m-2\')\n', 'test.mjs')).not.toThrow()
     } finally {
       process.chdir(originalCwd)
     }

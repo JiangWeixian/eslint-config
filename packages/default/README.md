@@ -29,6 +29,8 @@ npm install @aiou/eslint-config --save-dev
 
 Requires **Node.js >= 20.19** and **ESLint >= 10**.
 
+The package installs its own TypeScript 6 toolchain so `@antfu/eslint-config`'s TypeScript and Vitest plugins have a compatible peer without overriding your project's TypeScript version. A fresh install does not require `pnpm.peerDependencyRules` or `allowedVersions` for ESLint 10.
+
 ## Usage
 
 In `eslint.config.mjs`:

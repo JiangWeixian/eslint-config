@@ -157,6 +157,11 @@ function tailwindcss({ cssConfigPath = 'src/style.css' } = {}) {
     {
       plugins: { tailwindcss: pluginTailwindcss.default ?? pluginTailwindcss },
       rules,
+      settings: {
+        tailwindcss: {
+          cssConfigPath: resolvedCssConfigPath,
+        },
+      },
     },
   ]
 }
