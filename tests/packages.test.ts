@@ -104,4 +104,10 @@ describe('package contracts', () => {
     expect(rootManifest['lint-staged']).toBeDefined()
     expect(existsSync(resolve(root, '.lintstagedrc'))).toBe(false)
   })
+
+  it('ships a TypeScript 6 toolchain for antfu peer compatibility', () => {
+    const manifest = readJson(resolve(root, 'packages/default/package.json'))
+
+    expect(manifest.dependencies.typescript).toBe('^6.0.0')
+  })
 })
