@@ -1,10 +1,10 @@
 # @aiou/eslint-plugin-progress
 
-eslint fix reporter like [pretty-quick]()
+ESLint fix reporter inspired by [pretty-quick](https://github.com/azz/pretty-quick).
 
-## features
+## Features
 
-friendly eslint fix message
+Prints friendly eslint fix progress messages.
 
 ```console
 $ eslint . --fix
@@ -12,7 +12,7 @@ $ eslint . --fix
 
 <div align='center'>
 
-<img src="https://user-images.githubusercontent.com/6839576/148364688-6a9fa8ac-94a3-4897-89fc-a3b64606e93c.png" width="400px" />
+<img src="https://user-images.githubusercontent.com/6839576/148364688-6a9fa8ac-94a3-4897-89fc-a3b64606e93c.png" width="400px" alt="ESLint progress reporter" />
 
 *▲ @aiou/eslint-plugin-progress*
 
@@ -20,20 +20,28 @@ $ eslint . --fix
 
 ## Usage
 
-```
-yarn add @aiou/eslint-plugin-progress --dev
+```console
+pnpm add -D @aiou/eslint-plugin-progress
 ```
 
 ```js
-// .eslintrc.js
-module.exports = {
-  plugins: ['@aiou/progress'],
-  rules: {
-    '@aiou/progress/activate': 1,
+// eslint.config.mjs
+import pluginProgress from '@aiou/eslint-plugin-progress'
+
+export default [
+  {
+    plugins: {
+      progress: pluginProgress,
+    },
+    rules: {
+      'progress/activate': 1,
+    },
   },
-}
+]
 ```
+
+`@aiou/eslint-config` already registers this plugin and enables `progress/activate` as a warning.
 
 ## Known issues
 
-It doesn’t keep the stat of the last file processed.
+It doesn't keep the stats of the last file processed.

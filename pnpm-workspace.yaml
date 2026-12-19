@@ -1,2 +1,4 @@
 packages:
   - 'packages/**'
+overrides:
+  eslint: 10.2.1

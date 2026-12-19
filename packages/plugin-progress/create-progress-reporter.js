@@ -1,4 +1,5 @@
 /* eslint no-console: off */
+import process from 'node:process'
 import pc from 'picocolors'
 
 export function createProgressReporter(options) {
