@@ -1,5 +1,11 @@
 # @aiou/eslint-ignore
 
+## 0.6.4
+
+### Patch Changes
+
+- c5a857b: Make the CJS entrypoint the single ignore pattern source, remove duplicate patterns, and publish NodeNext ESM/CJS type declarations.
+
 ## 0.6.3
 
 ### Patch Changes

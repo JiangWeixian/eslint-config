@@ -1,5 +1,23 @@
 # @aiou/eslint-config
 
+## 4.0.0
+
+### Major Changes
+
+- 3817cea: Replace the hand-maintained rule set with a thin wrapper around `@antfu/eslint-config`.
+
+  Formatting, import sorting, and plugin upgrades now come from antfu. This package keeps only the SSR rules, `eslint-plugin-react-hooks`, storybook, tailwind, the progress reporter, and the shared ignore list.
+
+  The `all` export is gone. `aiou()` now accepts every `@antfu/eslint-config` option alongside `ssr`, `regexp`, and `tailwindcss`.
+
+### Patch Changes
+
+- 8560a52: Apply `tailwindcss.cssConfigPath` to the global Tailwind plugin config so non-JSX file extensions use it, and install TypeScript 6 into the wrapper's toolchain so `@antfu/eslint-config`'s TypeScript and Vitest plugins resolve a compatible peer without consumer overrides.
+- Updated dependencies [c5a857b]
+- Updated dependencies [c5a857b]
+  - @aiou/eslint-ignore@0.6.4
+  - @aiou/eslint-plugin-progress@0.4.1
+
 ## 3.3.0
 
 ### Minor Changes

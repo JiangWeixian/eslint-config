@@ -1,7 +1,7 @@
 {
   "name": "@aiou/eslint-config",
   "type": "module",
-  "version": "3.3.0",
+  "version": "4.0.0",
   "description": "eslint config for JW",
   "author": "JW <jiangweixian1994@gmail.com> (https://github.com/jiangweixian/)",
   "license": "MIT",
